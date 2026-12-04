@@ -1,0 +1,10 @@
+# Allow only what the image build needs, so secrets and real tickets never enter the build context.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!pkp_pkpass
+**/__pycache__
+**/*.py[oc]
+**/.DS_Store

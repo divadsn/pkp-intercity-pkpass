@@ -1,0 +1,23 @@
+services:
+  pkp-pkpass:
+    build: .
+    image: pkp-pkpass
+    container_name: pkp-pkpass
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # Trust X-Forwarded-* headers; the app is only reachable through the proxy network.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      # Signing certificates, matching APPLE_*_PEM=certs/... in .env
+      - ./certs:/app/certs:ro
+    expose:
+      - "8000"
+    networks:
+      - nginx_proxy
+
+networks:
+  nginx_proxy:
+    external: true
