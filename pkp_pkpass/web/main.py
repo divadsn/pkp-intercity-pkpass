@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Annotated
 
@@ -20,6 +21,17 @@ TEMPLATES_DIR = BASE_DIR / "templates"
 STATIC_DIR = BASE_DIR / "static"
 
 PKPASS_MEDIA_TYPE = "application/vnd.apple.pkpass"
+
+
+class HealthCheckFilter(logging.Filter):
+    """Drop access log entries for successful health checks; failing ones are still logged."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        # uvicorn.access args: (client_addr, method, path, http_version, status_code)
+        match record.args:
+            case (_, _, "/health", _, 200):
+                return False
+        return True
 
 
 def create_app() -> FastAPI:
@@ -79,5 +91,7 @@ def create_app() -> FastAPI:
 
     return app
 
+
+logging.getLogger("uvicorn.access").addFilter(HealthCheckFilter())
 
 app = create_app()
