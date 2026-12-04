@@ -11,6 +11,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/python-3.14%2B-blue" alt="Python 3.14+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-green" alt="License: GPL-3.0-or-later"></a>
+  <a href="https://github.com/sponsors/divadsn"><img src="https://img.shields.io/badge/sponsor-%E2%9D%A4-ea4aaa" alt="Sponsor on GitHub"></a>
 </p>
 
 > [!NOTE]
@@ -152,6 +153,12 @@ git-ignored.
    the PDF, with `zxing-cpp` as a fallback.
 2. The PDF's text layer provides the route, train, seat and price.
 3. Both are packaged into a boarding-pass style `.pkpass`, signed if you configured a certificate.
+
+## Sponsors
+
+If this project saves you some hassle, you can [sponsor me on GitHub](https://github.com/sponsors/divadsn).
+
+Thank you to [Damian Fajfer](https://github.com/fajfer) for sponsoring me! ❤️
 
 ## License
 
