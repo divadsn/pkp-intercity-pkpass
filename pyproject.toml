@@ -1,0 +1,46 @@
+[project]
+name = "pkp-pkpass"
+version = "0.1.0"
+description = "Convert PKP Intercity ticket PDFs into Apple/Google Wallet .pkpass files"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.14"
+dependencies = [
+    "cryptography>=43.0",
+    "fastapi>=0.115",
+    "jinja2>=3.1",
+    "pillow>=10.4",
+    "pydantic-settings>=2.4",
+    "pypdf>=5.0",
+    "pypdfium2>=4.30",
+    "python-multipart>=0.0.9",
+    "ticket-decoder>=0.20.2",
+    "uvicorn[standard]>=0.30",
+    "zxing-cpp>=2.2",
+]
+
+[project.scripts]
+pkp-pkpass = "pkp_pkpass.cli:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27",
+    "pytest>=8.3",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["uv_build>=0.7,<1"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "pkp_pkpass"
+module-root = ""
+
+[tool.ruff]
+line-length = 130
+target-version = "py314"
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pyupgrade, bugbear, simplify
+select = ["E", "W", "F", "I", "UP", "B", "SIM"]

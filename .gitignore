@@ -1,0 +1,29 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Tool caches & OS files
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Local secrets & certificates
+.env
+certs/
+
+# Real ticket fixtures & generated passes (contain personal data)
+ticket.pdf
+tickets/
+*.pkpass
+out/
+ticketdecoder.log
+
+# Locally built Tailwind output
+pkp_pkpass/web/static/css/app.css
