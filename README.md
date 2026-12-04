@@ -1,120 +1,158 @@
-# pkp-pkpass
+<p align="center">
+  <img src="docs/logo.png" alt="pkp-pkpass logo" width="300">
+</p>
 
-Zamień bilet PKP Intercity (PDF) na plik `.pkpass` do Apple Wallet i Google Wallet.
+<h1 align="center">pkp-pkpass</h1>
 
-Convert a PKP Intercity ticket PDF into a `.pkpass` file for Apple Wallet and Google Wallet.
+<p align="center">
+  Turn a PKP Intercity ticket PDF into a <code>.pkpass</code> file for your phone's wallet.
+</p>
 
-The app finds the UIC 918.3 Aztec barcode inside the ticket PDF (via
-[ticket-decoder](https://github.com/user4223/ticket-decoder)), reads the route / train / seat details
-from the PDF text, and packages everything into a Wallet pass. The original, signed barcode payload
-is embedded verbatim, so the pass remains scannable by conductors.
+<p align="center">
+  <img src="https://img.shields.io/badge/python-3.14%2B-blue" alt="Python 3.14+">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-green" alt="License: GPL-3.0-or-later"></a>
+</p>
 
-Supported ticket layouts:
+> [!NOTE]
+> This is an unofficial hobby project, **not affiliated with PKP Intercity**. Keep the original PDF as
+> proof of purchase: the pass is a convenience, not a replacement.
 
-* **international** (CIV, bilingual PL/EN) — UIC 918.3 barcode, decoded via ticket-decoder;
-* **domestic** e-tickets from intercity.pl / the app (`BILET NR WH … KOD …`), both the inline and
-  the labelled-grid variant;
-* **reseller** tickets (e.g. Etravel, `Bilet nr WL …`).
+## Features
 
-Domestic and reseller tickets carry PKP Intercity's own Aztec format rather than UIC 918.3; it is
-embedded into the pass unchanged as well. `pkp-pkpass inspect ticket.pdf` shows the detected layout.
+- **Web app and command line**: drop a PDF into the browser, or convert it from the terminal.
+- **Original barcode**: the Aztec payload from your ticket is embedded unchanged.
+- **Trip details on the pass**: stations, times, train, coach, seat and price, read from the PDF.
+- **English and Polish**: both the web interface and the pass are localized.
+- **Optional Apple signing**: bring your own Pass Type ID certificate.
 
-## Quick start / Szybki start
+## Supported tickets
+
+| Layout | Description | Barcode |
+| --- | --- | --- |
+| International | CIV ticket, bilingual Polish and English | UIC 918.3 |
+| Domestic | E-ticket from intercity.pl or the app (`BILET NR WH … KOD …`), both visual variants | PKP Intercity's own Aztec format |
+| Reseller | For example Etravel (`Bilet nr WL …`) | PKP Intercity's own Aztec format |
+
+## Quick start
+
+You need [uv](https://docs.astral.sh/uv/) and Python 3.14 or newer.
 
 ```bash
-# requires uv (https://docs.astral.sh/uv/)
+git clone https://github.com/divadsn/pkp-intercity-pkpass.git
+cd pkp-intercity-pkpass
 uv sync
-
-# start the web app
-uv run uvicorn pkp_pkpass.web.main:app --reload
-# → open http://127.0.0.1:8000 and drop your ticket PDF
-
-# or use the CLI
-uv run pkp-pkpass inspect ticket.pdf     # show what can be extracted
-uv run pkp-pkpass convert ticket.pdf -o ticket.pkpass
-
-# run tests
-uv run pytest
-
-# format / lint
-uv run ruff format .
-uv run ruff check .
 ```
 
-## Adding the pass to a phone / Dodanie do telefonu
+### Web app
 
-* **Android / Google Wallet**: open the downloaded `.pkpass` file (e.g. from Files) — Google Wallet
-  offers to import it. Alternatively use the *"Add to Google Wallet"* import flow on
-  wallet.google.com. Unsigned passes are accepted for import.
-* **Android / FossWallet**: [FossWallet](https://github.com/SeineEloquenz/fosswallet) is a free,
-  open-source `.pkpass` wallet (Material Design 3) and a privacy-friendly alternative to Google
-  Wallet — it imports unsigned passes and works fully offline. Get it on
-  [F-Droid](https://f-droid.org/packages/nz.eloque.foss_wallet/) or
-  [Google Play](https://play.google.com/store/apps/details?id=nz.eloque.foss_wallet).
-* **iPhone / Apple Wallet**: opening a `.pkpass` file requires it to be **signed** by an Apple
-  Pass Type ID certificate — see below. Once signed, just open the file on the iPhone.
+```bash
+uv run uvicorn pkp_pkpass.web.main:app
+```
 
-## Apple signing setup / Konfiguracja podpisywania
+Open <http://127.0.0.1:8000>, drop in your ticket PDF and download the pass.
 
-Unsigned passes work for Google Wallet import and local testing. To make passes installable in
-Apple Wallet:
+### Command line
+
+```bash
+# show what can be read from a ticket
+uv run pkp-pkpass inspect ticket.pdf
+
+# create a pass
+uv run pkp-pkpass convert ticket.pdf -o ticket.pkpass
+```
+
+> [!CAUTION]
+> A ticket, its pass and the output of `inspect` contain your personal data and a scannable barcode.
+> Don't post them in issues or anywhere public.
+
+## Adding the pass to your phone
+
+| App | Unsigned pass | How |
+| --- | --- | --- |
+| [FossWallet](https://github.com/SeineEloquenz/fosswallet) (Android) | Works | Open the `.pkpass` file. Free, open source and works offline. Get it on [F-Droid](https://f-droid.org/packages/nz.eloque.foss_wallet/) or [Google Play](https://play.google.com/store/apps/details?id=nz.eloque.foss_wallet). |
+| Google Wallet (Android) | Works | Open the `.pkpass` file and choose to import it. |
+| Apple Wallet (iPhone) | Not accepted | [Set up signing](#apple-wallet-signing), then open the file on your iPhone. |
+
+## Apple Wallet signing
+
+Apple Wallet only installs signed passes.
 
 1. Join the [Apple Developer Program](https://developer.apple.com/programs/) (paid).
-2. In the [Certificates, IDs & Profiles](https://developer.apple.com/account/resources) section:
-   * create a **Pass Type ID** (e.g. `pass.com.yourname.pkp-pkpass`),
-   * create an associated certificate, download it and export the private key as `.p12`.
-3. Convert both to PEM:
+2. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources), create a
+   **Pass Type ID** (for example `pass.com.yourname.pkp-pkpass`) and a certificate for it. Export the
+   certificate with its private key as a `.p12` file.
+3. Convert it to PEM:
 
    ```bash
-   openssl pkcs12 -in Certificates.p12 -clcerts -nokeys -out cert.pem
-   openssl pkcs12 -in Certificates.p12 -nocerts -nodes -out key.pem
+   mkdir -p certs
+   openssl pkcs12 -in Certificates.p12 -clcerts -nokeys -out certs/cert.pem
+   openssl pkcs12 -in Certificates.p12 -nocerts -nodes -out certs/key.pem
    ```
 
-4. Download the **Apple WWDR intermediate certificate** (G4) in PEM form from
-   [apple.com/certificateauthority](https://www.apple.com/certificateauthority/).
-5. Configure the app (`.env` file or environment variables):
+4. Download the **Apple WWDR intermediate certificate** (G4) from
+   [Apple PKI](https://www.apple.com/certificateauthority/) and save it in PEM form as
+   `certs/wwdr-g4.pem`.
+5. Copy `.env.example` to `.env` and fill it in:
 
    ```dotenv
    APPLE_TEAM_ID=YOURTEAMID
    APPLE_PASS_TYPE_ID=pass.com.yourname.pkp-pkpass
-   APPLE_CERT_PEM=certs/cert.pem      # path or inline PEM
+   APPLE_CERT_PEM=certs/cert.pem
    APPLE_KEY_PEM=certs/key.pem
    APPLE_WWDR_PEM=certs/wwdr-g4.pem
-   ALLOW_UNSIGNED=false               # optional: fail instead of emitting unsigned passes
    ```
 
-Restart the server — new passes will be signed and installable on iOS.
+6. Restart the app. New passes are now signed.
 
-## Configuration / Konfiguracja
+## Configuration
+
+Set these as environment variables or in `.env`. All of them are optional.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `APPLE_TEAM_ID` | *(empty)* | Apple Developer Team ID (required for signing) |
-| `APPLE_PASS_TYPE_ID` | *(empty)* | Pass type identifier, e.g. `pass.com.example.pkp-pkpass` |
-| `APPLE_CERT_PEM` | *(empty)* | Pass Type ID certificate (PEM content or file path) |
-| `APPLE_KEY_PEM` | *(empty)* | Certificate private key (PEM content or file path) |
-| `APPLE_WWDR_PEM` | *(empty)* | Apple WWDR intermediate certificate (recommended) |
-| `ALLOW_UNSIGNED` | `true` | Emit unsigned passes when signing is not configured |
-| `ICONS_DIR` | *(empty)* | Directory with custom `icon*.png` / `logo*.png` images overriding the packaged defaults |
-| `MAX_UPLOAD_MB` | `10` | Upload size limit |
+| `APPLE_TEAM_ID` | *(empty)* | Apple Developer Team ID, required for signing |
+| `APPLE_PASS_TYPE_ID` | *(empty)* | Pass Type ID, required for signing |
+| `APPLE_CERT_PEM` | *(empty)* | Pass Type ID certificate (file path or PEM content), required for signing |
+| `APPLE_KEY_PEM` | *(empty)* | Unencrypted private key (file path or PEM content), required for signing |
+| `APPLE_WWDR_PEM` | *(empty)* | Apple WWDR intermediate certificate, recommended |
+| `ALLOW_UNSIGNED` | `true` | Set to `false` to fail instead of creating unsigned passes |
+| `ICONS_DIR` | *(empty)* | Directory with your own `icon*.png` and `logo*.png` images |
+| `MAX_UPLOAD_MB` | `10` | Server-side upload limit (the web page also stops files over 10 MB) |
 
-## Privacy / Prywatność
+## Privacy
 
-No uploads or passes are kept. The barcode decoder needs a file, so each PDF is written to a temporary
-directory that is deleted right after decoding. The `ticket-decoder` library also writes diagnostic
-messages to `ticketdecoder.log` in the working directory.
+Uploads and passes are not kept. The barcode decoder needs a file, so each PDF is written to a
+temporary directory that is deleted right after decoding. The `ticket-decoder` library also writes
+diagnostic messages to `ticketdecoder.log` in the working directory.
 
-## Offline Tailwind (optional)
-
-The UI loads Tailwind CSS v4 from a CDN. For fully offline use, precompile once with the
-standalone CLI and swap the CDN script tag for `<link rel="stylesheet" href="/static/css/app.css">`:
+The web page loads Tailwind CSS from the jsDelivr CDN. To serve it yourself, build the stylesheet:
 
 ```bash
 npx @tailwindcss/cli -i pkp_pkpass/web/static/css/tailwind.css -o pkp_pkpass/web/static/css/app.css --minify
 ```
 
-## Notes
+Then, in `pkp_pkpass/web/templates/index.html`, replace the CDN `<script>` tag with
+`<link rel="stylesheet" href="/static/css/app.css">`.
 
-* Unofficial hobby project — **not affiliated with PKP Intercity**. Keep the original PDF as proof
-  of purchase; the pass is a convenience, not a replacement.
-* Licensed as **GPL-3.0-or-later** (the `ticket-decoder` library it depends on is GPL-3.0).
+## Development
+
+```bash
+uv run pytest                              # tests
+uv run ruff format .                       # format
+uv run ruff check .                        # lint
+uv run python scripts/generate_icons.py    # regenerate the logo and icons
+```
+
+Tests that need real tickets are skipped unless you add `ticket.pdf` or a `tickets/` folder. Both are
+git-ignored.
+
+## How it works
+
+1. [ticket-decoder](https://github.com/user4223/ticket-decoder) finds and decodes the Aztec barcode in
+   the PDF, with `zxing-cpp` as a fallback.
+2. The PDF's text layer provides the route, train, seat and price.
+3. Both are packaged into a boarding-pass style `.pkpass`, signed if you configured a certificate.
+
+## License
+
+[GPL-3.0-or-later](LICENSE). The `ticket-decoder` library this project depends on is GPL-3.0 licensed.

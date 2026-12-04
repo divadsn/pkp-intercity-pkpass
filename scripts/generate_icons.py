@@ -19,7 +19,8 @@ the tiny 29 px variants stay crisp):
   than square.
 
 The web app's ``favicon.ico`` / ``favicon.png`` / ``apple-touch-icon.png`` in
-``pkp_pkpass/web/static/`` are rendered from the same icon design.
+``pkp_pkpass/web/static/`` are rendered from the same icon design, and the
+README header ``docs/logo.png`` from the logo.
 """
 
 from __future__ import annotations
@@ -39,6 +40,8 @@ MASTER = 870  # = 29 * 30 = 58 * 15 = 87 * 10
 OUT_DIR = Path(__file__).resolve().parents[1] / "pkp_pkpass" / "assets" / "icons"
 
 STATIC_DIR = Path(__file__).resolve().parents[1] / "pkp_pkpass" / "web" / "static"
+
+DOCS_DIR = Path(__file__).resolve().parents[1] / "docs"
 
 # iCCC wordmark geometry, in units of the letter height (100), before the slant.
 LOGO_H = 100
@@ -152,6 +155,20 @@ def emit_web(icon: Image.Image) -> None:
     print(f"wrote {ico} (16/32/48)")
 
 
+def emit_docs(logo: Image.Image) -> None:
+    """README header: the logo on a rounded navy card, so its white letters
+    stay visible on light backgrounds.
+    """
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    mark = logo.resize((round(logo.width * 240 / logo.height), 240), Image.LANCZOS)
+    card = Image.new("RGBA", (mark.width + 160, mark.height + 120), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle((0, 0, card.width - 1, card.height - 1), radius=48, fill=NAVY)
+    card.alpha_composite(mark, (80, 60))
+    path = DOCS_DIR / "logo.png"
+    card.save(path, "PNG")
+    print(f"wrote {path} ({card.width}x{card.height})")
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     icon = build_icon()
@@ -162,6 +179,7 @@ def main() -> None:
     w, h = logo.size
     base_w = max(1, round(w * 29 / h))  # natural aspect at 29 pt height
     emit(logo, "logo", (base_w, 29))
+    emit_docs(logo)
 
 
 if __name__ == "__main__":
